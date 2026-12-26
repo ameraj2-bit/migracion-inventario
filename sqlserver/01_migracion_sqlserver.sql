@@ -1,20 +1,9 @@
-﻿/* ============================================================
-   inventario_legacy: migración de MariaDB a SQL Server
-   Ejecutar completo en SSMS (F5) sobre una instancia sin esta base.
-
-   Para volver a empezar desde cero, ejecutar antes:
-     USE master;
-     ALTER DATABASE inventario_legacy SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
-     DROP DATABASE inventario_legacy;
-   ============================================================ */
-
 -- 1. BASE DE DATOS
--- CI_AI = no distingue mayúsculas ni tildes, como utf8mb4_unicode_ci
 CREATE DATABASE inventario_legacy COLLATE Latin1_General_100_CI_AI;
 GO
 USE inventario_legacy;
 GO
--- Requeridos por la columna calculada PERSISTED y el índice filtrado
+
 SET ANSI_NULLS ON;
 SET QUOTED_IDENTIFIER ON;
 GO
@@ -41,8 +30,7 @@ CREATE TABLE dbo.clientes(
     activo     TINYINT NOT NULL CONSTRAINT df_clientes_activo DEFAULT 1
 );
 GO
--- MariaDB admite varios NULL en un UNIQUE y SQL Server solo uno:
--- el índice filtrado conserva el comportamiento original.
+
 CREATE UNIQUE INDEX uq_clientes_cedula ON dbo.clientes(cedula) WHERE cedula IS NOT NULL;
 GO
 CREATE TABLE dbo.productos(
@@ -83,7 +71,7 @@ GO
 -- 3. ÍNDICES
 CREATE INDEX idx_producto_nombre ON dbo.productos(nombre);
 CREATE INDEX idx_venta_fecha     ON dbo.ventas(fecha);
--- InnoDB indexa las claves foráneas automáticamente; SQL Server no.
+
 CREATE INDEX idx_productos_categoria ON dbo.productos(id_categoria);
 CREATE INDEX idx_productos_proveedor ON dbo.productos(id_proveedor);
 CREATE INDEX idx_ventas_cliente      ON dbo.ventas(id_cliente);
@@ -91,7 +79,7 @@ CREATE INDEX idx_detalle_venta       ON dbo.detalle_venta(id_venta);
 CREATE INDEX idx_detalle_producto    ON dbo.detalle_venta(id_producto);
 GO
 
--- 4. DATOS (los triggers se crean después, igual que en el original)
+-- 4. DATOS 
 INSERT INTO dbo.categorias(nombre, descripcion) VALUES
 (N'Computación', N'Equipos'),
 (N'Periféricos', N'Accesorios'),
@@ -210,8 +198,6 @@ END;
 GO
 
 -- 7. TRIGGERS
--- SQL Server no tiene FOR EACH ROW: el trigger se dispara una vez por
--- sentencia y las filas llegan juntas en las tablas inserted y deleted.
 CREATE TRIGGER dbo.trg_detalle_insert ON dbo.detalle_venta AFTER INSERT AS
 BEGIN
     SET NOCOUNT ON;
