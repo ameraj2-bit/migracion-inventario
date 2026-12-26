@@ -1,6 +1,4 @@
--- Pruebas de vista, procedimiento y triggers en Oracle.
--- Ejecutar con "Run Script" después de 01_migracion_oracle.sql.
--- Los cambios se deshacen al final.
+
 SET SERVEROUTPUT ON
 
 SELECT * FROM vista_inventario ORDER BY id_producto FETCH FIRST 5 ROWS ONLY;
@@ -25,18 +23,18 @@ BEGIN
     END LOOP;
     CLOSE v_cursor;
 
-    mostrar('inicial');        -- 2610
+    mostrar('inicial');        
     INSERT INTO detalle_venta(id_venta, id_producto, cantidad, precio_unitario) VALUES (1, 5, 2, 25);
-    mostrar('tras insert');    -- 2660
+    mostrar('tras insert');    
     UPDATE detalle_venta SET cantidad = 4 WHERE id_venta = 1 AND id_producto = 5;
-    mostrar('tras update');    -- 2710
+    mostrar('tras update');    
     DELETE FROM detalle_venta WHERE id_venta = 1 AND id_producto = 5;
-    mostrar('tras delete');    -- 2610
+    mostrar('tras delete');    
     ROLLBACK;
 END;
 /
 
--- Objetos migrados. Los tres triggers y el procedimiento deben estar en VALID
+
 SELECT object_type, object_name, status
 FROM user_objects
 WHERE object_name IN ('CATEGORIAS', 'PROVEEDORES', 'CLIENTES', 'PRODUCTOS', 'VENTAS', 'DETALLE_VENTA',
@@ -44,7 +42,7 @@ WHERE object_name IN ('CATEGORIAS', 'PROVEEDORES', 'CLIENTES', 'PRODUCTOS', 'VEN
                       'TRG_DETALLE_INSERT', 'TRG_DETALLE_UPDATE', 'TRG_DETALLE_DELETE')
 ORDER BY object_type, object_name;
 
--- Claves y unicidad: 6 P (primarias), 5 R (foráneas) y 2 U (únicas)
+
 SELECT constraint_type, COUNT(*) AS cantidad
 FROM user_constraints
 WHERE table_name IN ('CATEGORIAS', 'PROVEEDORES', 'CLIENTES', 'PRODUCTOS', 'VENTAS', 'DETALLE_VENTA')
@@ -52,7 +50,7 @@ WHERE table_name IN ('CATEGORIAS', 'PROVEEDORES', 'CLIENTES', 'PRODUCTOS', 'VENT
 GROUP BY constraint_type
 ORDER BY constraint_type;
 
--- Restricciones: las 7 operaciones deben ser RECHAZADAS
+
 DECLARE
     PROCEDURE probar(p_prueba VARCHAR2, p_sentencia VARCHAR2) IS
     BEGIN
